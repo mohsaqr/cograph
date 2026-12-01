@@ -353,11 +353,20 @@ or character vector.}
 labels to that maximum number of characters, and \code{"auto"} adapts
 the maximum length to the number of nodes.}
 
-\item{label_size}{Label character expansion factor.}
+\item{label_size}{Label character expansion factor. NULL (default) ties the
+size to the node size; in a network of more than 10 nodes whose node size
+is left at its default, it shrinks with the number of nodes instead (see
+Details, Dense networks).}
 
 \item{label_color}{Label text color.}
 
-\item{label_position}{Label position: "center", "above", "below", "left", "right".}
+\item{label_position}{Label position: "center", "above", "below", "left",
+"right", "auto" or "fit". "auto" puts each label directly outside its
+node, on the side (above, below, right, left or a diagonal) where it
+overlaps other labels and nodes least. "fit" is "center" when every label
+fits inside its node and "auto" otherwise. One value, or one per node.
+The default is "center"; in a network of more than 10 nodes whose node
+size is left at its default it is "fit" (see Details, Dense networks).}
 
 \item{label_fontface}{Font face for labels: "plain", "bold", "italic", "bold.italic". Default "plain".}
 
@@ -776,6 +785,27 @@ Positive values curve edges; the direction is automatically determined.
 For reciprocal edges (A\code{->}B and B\code{->}A both exist), the edges curve
 in opposite directions to form a visual ellipse, making bidirectional
 relationships clear.
+}
+
+\subsection{Dense networks}{
+
+The default node size, edge width and label placement suit networks of up
+to 10 nodes. With more nodes they change gradually, and only for arguments
+that were not set. With \eqn{f = (10 / n)^{0.6}}:
+\itemize{
+\item \code{node_size} is the default size times \eqn{f}, and no less
+than one seventh of it (7, 4.6, 2.5 and 1.8 for 10, 20, 54 and 100
+nodes). This does not apply with \code{scale_nodes_by}.
+\item The upper bound of \code{edge_width_range} is multiplied by
+\eqn{f}, and is no less than 1. This does not apply when
+\code{edge_width} or \code{edge_size} is given.
+\item When the node size was reduced, \code{label_size} is
+\eqn{\sqrt{f}}{sqrt(f)}, no less than 0.5, and \code{label_position}
+is \code{"fit"}: labels stay on the nodes while they all fit inside
+them and are placed outside otherwise.
+}
+Networks of 10 nodes or fewer are drawn as before. Pass the arguments to
+override any of these.
 }
 
 \subsection{Weight Scaling Modes (edge_scale_mode)}{

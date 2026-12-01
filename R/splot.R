@@ -65,9 +65,18 @@ NULL
 #'   \code{plot_mcml()}: \code{NULL} keeps full labels, an integer truncates
 #'   labels to that maximum number of characters, and \code{"auto"} adapts
 #'   the maximum length to the number of nodes.
-#' @param label_size Label character expansion factor.
+#' @param label_size Label character expansion factor. NULL (default) ties the
+#'   size to the node size; in a network of more than 10 nodes whose node size
+#'   is left at its default, it shrinks with the number of nodes instead (see
+#'   Details, Dense networks).
 #' @param label_color Label text color.
-#' @param label_position Label position: "center", "above", "below", "left", "right".
+#' @param label_position Label position: "center", "above", "below", "left",
+#'   "right", "auto" or "fit". "auto" puts each label directly outside its
+#'   node, on the side (above, below, right, left or a diagonal) where it
+#'   overlaps other labels and nodes least. "fit" is "center" when every label
+#'   fits inside its node and "auto" otherwise. One value, or one per node.
+#'   The default is "center"; in a network of more than 10 nodes whose node
+#'   size is left at its default it is "fit" (see Details, Dense networks).
 #' @param label_fontface Font face for labels: "plain", "bold", "italic", "bold.italic". Default "plain".
 #' @param label_fontfamily Font family for labels: "sans", "serif", "mono". Default "sans".
 #' @param label_hjust Horizontal justification (0=left, 0.5=center, 1=right). Default 0.5.
@@ -325,6 +334,26 @@ NULL
 #' For reciprocal edges (A\code{->}B and B\code{->}A both exist), the edges curve
 #' in opposite directions to form a visual ellipse, making bidirectional
 #' relationships clear.
+#'
+#' ## Dense networks
+#'
+#' The default node size, edge width and label placement suit networks of up
+#' to 10 nodes. With more nodes they change gradually, and only for arguments
+#' that were not set. With \eqn{f = (10 / n)^{0.6}}:
+#' \itemize{
+#'   \item \code{node_size} is the default size times \eqn{f}, and no less
+#'     than one seventh of it (7, 4.6, 2.5 and 1.8 for 10, 20, 54 and 100
+#'     nodes). This does not apply with \code{scale_nodes_by}.
+#'   \item The upper bound of \code{edge_width_range} is multiplied by
+#'     \eqn{f}, and is no less than 1. This does not apply when
+#'     \code{edge_width} or \code{edge_size} is given.
+#'   \item When the node size was reduced, \code{label_size} is
+#'     \eqn{\sqrt{f}}{sqrt(f)}, no less than 0.5, and \code{label_position}
+#'     is \code{"fit"}: labels stay on the nodes while they all fit inside
+#'     them and are placed outside otherwise.
+#' }
+#' Networks of 10 nodes or fewer are drawn as before. Pass the arguments to
+#' override any of these.
 #'
 #' ## Weight Scaling Modes (edge_scale_mode)
 #' Controls how edge weights are mapped to visual widths:
@@ -1156,6 +1185,29 @@ splot <- function(
 
   # Get scale constants for current scaling mode
   scale <- get_scale_constants(scaling)
+
+  # Defaults for networks of more than 10 nodes: smaller nodes, thinner
+  # edges, and labels outside the nodes when they do not fit inside. Each
+  # applies only where the
+  # caller (or a styling preset) has not set the argument.
+  dense <- .dense_network_defaults(n_nodes, scale$node_default)
+  if (!is.null(dense)) {
+    if (is.null(node_size) && is.null(scale_nodes_by)) {
+      node_size <- dense$node_size
+      if (is.null(label_size)) label_size <- dense$label_size
+      if (!"label_position" %in% explicit_args) {
+        label_position <- dense$label_position
+      }
+    }
+    if (is.null(edge_width) && is.null(edge_size) &&
+        !"edge_width_range" %in% explicit_args) {
+      widest <- max(edge_width_range)
+      edge_width_range <- c(
+        min(edge_width_range),
+        max(min(1, widest), widest * dense$edge_width_factor)
+      )
+    }
+  }
 
   # Node sizes (qgraph-style, using scale constants)
   # Check for centrality-based scaling first
@@ -2387,6 +2439,35 @@ render_nodes_splot <- function(layout, node_size, node_size2, node_shape, node_f
     label_hjusts <- expand_param(label_hjust, n, "label_hjust")
     label_vjusts <- expand_param(label_vjust, n, "label_vjust")
 
+    # Labels placed automatically: measure every label on the open device
+    # and choose the side of each node where it overlaps least.
+    auto_placed <- NULL
+    if (any(label_positions %in% c("auto", "fit"))) {
+      has_label <- !is.na(labels) & labels != ""
+      label_fonts <- vapply(label_fontfaces, fontface_to_numeric, numeric(1))
+      measure <- function(measure_fn) {
+        mapply(function(label, shown, cex, font, family) {
+          if (shown) measure_fn(label, cex = cex, font = font, family = family) else 0
+        }, labels, has_label, label_size, label_fonts, label_fontfamilies,
+        USE.NAMES = FALSE)
+      }
+      label_width <- measure(graphics::strwidth)
+      label_height <- measure(graphics::strheight)
+      # "fit": on the nodes when every such label fits inside its node (its
+      # diagonal is no longer than the node is wide), outside otherwise.
+      to_fit <- label_positions == "fit"
+      all_fit <- all(sqrt(label_width^2 + label_height^2)[to_fit] <=
+                       2 * node_size[to_fit])
+      label_positions[to_fit] <- if (all_fit) "center" else "auto"
+    }
+    if (any(label_positions == "auto")) {
+      auto_placed <- .place_node_labels(
+        x = layout[, 1], y = layout[, 2], radius = node_size,
+        width = label_width, height = label_height,
+        position = label_positions, bounds = graphics::par("usr")
+      )
+    }
+
     for (i in seq_len(n)) {
       if (!is.null(labels[i]) && !is.na(labels[i]) && labels[i] != "") {
         lx <- layout[i, 1]
@@ -2395,7 +2476,10 @@ render_nodes_splot <- function(layout, node_size, node_size2, node_shape, node_f
         # Adjust position based on per-node label_position
         offset <- node_size[i] * 1.2
 
-        if (label_positions[i] == "above") {
+        if (label_positions[i] == "auto") {
+          lx <- auto_placed$x[i]
+          ly <- auto_placed$y[i]
+        } else if (label_positions[i] == "above") {
           ly <- ly + offset
         } else if (label_positions[i] == "below") {
           ly <- ly - offset

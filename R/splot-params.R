@@ -137,6 +137,39 @@ resolve_edge_widths <- function(edges,
   rep(scale$edge_width_default * vs_mult, m)
 }
 
+#' Defaults for networks of more than 10 nodes
+#'
+#' Beyond 10 nodes the default node size and the largest edge width shrink
+#' by the factor \eqn{(10 / n)^{0.6}}, so the share of the plot covered by
+#' nodes falls smoothly as the network grows. Labels shrink with the square
+#' root of that factor and move outside the nodes when they no longer fit.
+#'
+#' @param n_nodes Number of nodes.
+#' @param node_default Default node size of the scaling mode.
+#' @return NULL for 10 nodes or fewer. Otherwise a list with
+#'   \code{node_size}, \code{edge_width_factor} (multiplier for the upper
+#'   bound of the edge width range), \code{label_size} and
+#'   \code{label_position}.
+#' @keywords internal
+#' @noRd
+.dense_network_defaults <- function(n_nodes, node_default) {
+  stopifnot(
+    "`n_nodes` must be a single non-negative number" =
+      is.numeric(n_nodes) && length(n_nodes) == 1L && n_nodes >= 0,
+    "`node_default` must be a single positive number" =
+      is.numeric(node_default) && length(node_default) == 1L && node_default > 0
+  )
+  comfortable <- 10
+  if (n_nodes <= comfortable) return(NULL)
+  shrink <- (comfortable / n_nodes)^0.6
+  list(
+    node_size = node_default * max(shrink, 1 / 7),
+    edge_width_factor = shrink,
+    label_size = max(sqrt(shrink), 0.5),
+    label_position = "fit"
+  )
+}
+
 #' Resolve Node Sizes
 #'
 #' Converts vsize parameter to user coordinate sizes.

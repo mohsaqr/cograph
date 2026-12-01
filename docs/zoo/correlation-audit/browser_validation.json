@@ -1,15 +1,15 @@
 {
   "passed": true,
-  "browser": "Google Chrome",
-  "version": "152.0.7977.82",
-  "before_error": "SyntaxError: Identifier 'top' has already been declared",
-  "fix": "Wrap generated chart script in a strict function scope",
+  "date": "2026-11-26",
+  "browser": "Chromium (Playwright)",
+  "served_from": "local http server; the only console error is the server's missing favicon",
   "checks": [
-    "24 scope/statistic/minimum-coverage combinations",
-    "Canvas pixel alpha confirms populated drawing",
-    "Unavailable Zoo statistics reset for native scope",
-    "Search renders and hover details contain shared networks",
-    "Browser screenshot visually inspected"
+    "24 scope/statistic/minimum-coverage combinations set through the controls (2 scopes x 4 statistics x minimum 1, 10, 19)",
+    "Canvas pixel alpha sampled after each: drawing populated in 24 of 24",
+    "Zoo statistics reset to a native one in the native scope (6 of 6 such combinations)",
+    "Search plus a click on the canvas fills the detail panel with a pair, its shared networks and range",
+    "No script error in the console"
   ],
-  "report_sha256": "32d89e702c97973f0e73813d444e6e6e8462627a8b5ce364bcd704ffde3c8a6e"
+  "not_checked": "No person or model looked at the rendered picture; colours, labels and layout are unverified.",
+  "report_sha256": "6f5194d6e711d2f2dba8680d42de77439d80e489902590cf02983e6c5b48360e"
 }

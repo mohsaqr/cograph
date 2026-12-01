@@ -923,12 +923,16 @@ row's `verified_scope` and `note` or its complete source audit.
 
 ## 8. Cross-correlation audit and comparisons
 
-**Rerun on 2026-11-26 after batch 63, on the ci VM** (218 measures, 221
-configurations, validation passed). The numbers in this section are those of
+**Rerun on 2026-11-26 after batch 69, on the ci VM** (274 measures, 282
+configurations, validation passed; an earlier rerun the same day covered
+batch 63). The numbers in this section are those of
 the batch-39 run; the current ones, and the redundancy findings for the 41
-measures added since batch 40, are at the top of
-[correlation-audit/README.md](correlation-audit/README.md). The HTML report
-and the heatmap were not regenerated. To rerun: put a runner script in the
+measures added since batch 40 and the 57 of batches 64-69, are at the top of
+[correlation-audit/README.md](correlation-audit/README.md). The HTML report,
+the heatmap, the browser check and the source hashes were regenerated with
+it (`correlation_report.py` needs matplotlib, which only the VM has; send
+the audit folder to the VM as a temporary copy, since `fetch` paths are not
+uploaded). To rerun: put a runner script in the
 repository root that sets `RETICULATE_PYTHON=~/equiv-py/bin/python`, adds
 `~/audit-rlib` (holding `igraphdata`) to the library path, sources
 `correlation_audit.R` and `correlation_export.R` and runs

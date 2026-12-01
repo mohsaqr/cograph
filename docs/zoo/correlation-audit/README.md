@@ -5,8 +5,10 @@
 All data files were regenerated on the ci VM for 274 measures, 282
 configurations and 19 networks. Validation against SciPy and NumPy passed:
 590,768 pair observations, 2,363,072 values, 0 failures at 1e-12.
-The HTML report, the heatmap, `browser_validation.json` and
-`source_hashes.json` were not regenerated.
+The HTML report (`index.html`), the heatmap, `browser_validation.json`
+and `source_hashes.json` were regenerated the same day; the report now
+reads every count in its text from the audit files. The browser check is
+automated only: nobody looked at the rendered picture.
 
 Ledger calls that leave a value to the user were given one for the audit
 (`correlation_audit.R`, `placeholders`): `hybrid_degree` p = 0.05, `wksd`

@@ -433,7 +433,10 @@ splot(
 
 - label_size:
 
-  Label character expansion factor.
+  Label character expansion factor. NULL (default) ties the size to the
+  node size; in a network of more than 10 nodes whose node size is left
+  at its default, it shrinks with the number of nodes instead (see
+  Details, Dense networks).
 
 - label_color:
 
@@ -441,7 +444,13 @@ splot(
 
 - label_position:
 
-  Label position: "center", "above", "below", "left", "right".
+  Label position: "center", "above", "below", "left", "right", "auto" or
+  "fit". "auto" puts each label directly outside its node, on the side
+  (above, below, right, left or a diagonal) where it overlaps other
+  labels and nodes least. "fit" is "center" when every label fits inside
+  its node and "auto" otherwise. One value, or one per node. The default
+  is "center"; in a network of more than 10 nodes whose node size is
+  left at its default it is "fit" (see Details, Dense networks).
 
 - label_fontface:
 
@@ -1117,6 +1126,27 @@ Edge curving is controlled by two interacting arguments:
 For reciprocal edges (A`->`B and B`->`A both exist), the edges curve in
 opposite directions to form a visual ellipse, making bidirectional
 relationships clear.
+
+### Dense networks
+
+The default node size, edge width and label placement suit networks of
+up to 10 nodes. With more nodes they change gradually, and only for
+arguments that were not set. With \\f = (10 / n)^{0.6}\\:
+
+- `node_size` is the default size times \\f\\, and no less than one
+  seventh of it (7, 4.6, 2.5 and 1.8 for 10, 20, 54 and 100 nodes). This
+  does not apply with `scale_nodes_by`.
+
+- The upper bound of `edge_width_range` is multiplied by \\f\\, and is
+  no less than 1. This does not apply when `edge_width` or `edge_size`
+  is given.
+
+- When the node size was reduced, `label_size` is \\\sqrt{f}\\, no less
+  than 0.5, and `label_position` is `"fit"`: labels stay on the nodes
+  while they all fit inside them and are placed outside otherwise.
+
+Networks of 10 nodes or fewer are drawn as before. Pass the arguments to
+override any of these.
 
 ### Weight Scaling Modes (edge_scale_mode)
 

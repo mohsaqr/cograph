@@ -1,5 +1,29 @@
 # Changelog
 
+## cograph 2.7.26
+
+- [`splot()`](https://sonsoles.me/cograph/reference/splot.md) adapts its
+  defaults to networks of more than 10 nodes. For arguments that were
+  not set, the node size and the upper bound of `edge_width_range` are
+  multiplied by (10 / n)^0.6 (node size 7, 4.6, 2.5 and 1.8 for 10, 20,
+  54 and 100 nodes, never below 1; edge width never below 1). When the
+  node size was reduced, `label_size` is the square root of that factor
+  (never below 0.5) and `label_position` is the new `"fit"`: labels stay
+  on the nodes while they all fit inside them and are placed outside
+  otherwise. Networks of 10 nodes or fewer, and plots that set these
+  arguments or use a styling preset that sets them, are drawn as before.
+  See “Dense networks” in
+  [`?splot`](https://sonsoles.me/cograph/reference/splot.md).
+- [`splot()`](https://sonsoles.me/cograph/reference/splot.md) gained
+  `label_position = "auto"`. Each label is put directly outside its
+  node, on the side (above, below, right, left or a diagonal) where it
+  shares the least area with other labels, other nodes and the space
+  outside the plot region, with a slight preference for the side that
+  points away from the center of the layout. The other values of
+  `label_position` and the default are unchanged. The placement follows
+  the discrete-position approach of Christensen, Marks and Shieber
+  (1995).
+
 ## cograph 2.7.25
 
 - `layout = "gephi"` now reproduces the Fruchterman-Reingold layout of

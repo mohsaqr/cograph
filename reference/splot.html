@@ -15,7 +15,7 @@ methods described in Details."><meta property="og:image" content="https://sonsol
 
     <a class="navbar-brand me-2" href="../index.html">cograph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.7.25</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.7.26</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -473,7 +473,10 @@ the maximum length to the number of nodes.</p></dd>
 
 
 <dt id="arg-label-size">label_size<a class="anchor" aria-label="anchor" href="#arg-label-size"></a></dt>
-<dd><p>Label character expansion factor.</p></dd>
+<dd><p>Label character expansion factor. NULL (default) ties the
+size to the node size; in a network of more than 10 nodes whose node size
+is left at its default, it shrinks with the number of nodes instead (see
+Details, Dense networks).</p></dd>
 
 
 <dt id="arg-label-color">label_color<a class="anchor" aria-label="anchor" href="#arg-label-color"></a></dt>
@@ -481,7 +484,13 @@ the maximum length to the number of nodes.</p></dd>
 
 
 <dt id="arg-label-position">label_position<a class="anchor" aria-label="anchor" href="#arg-label-position"></a></dt>
-<dd><p>Label position: "center", "above", "below", "left", "right".</p></dd>
+<dd><p>Label position: "center", "above", "below", "left",
+"right", "auto" or "fit". "auto" puts each label directly outside its
+node, on the side (above, below, right, left or a diagonal) where it
+overlaps other labels and nodes least. "fit" is "center" when every label
+fits inside its node and "auto" otherwise. One value, or one per node.
+The default is "center"; in a network of more than 10 nodes whose node
+size is left at its default it is "fit" (see Details, Dense networks).</p></dd>
 
 
 <dt id="arg-label-fontface">label_fontface<a class="anchor" aria-label="anchor" href="#arg-label-fontface"></a></dt>
@@ -1142,6 +1151,26 @@ Positive values curve edges; the direction is automatically determined.</p></dd>
 </dl><p>For reciprocal edges (A<code>-&gt;</code>B and B<code>-&gt;</code>A both exist), the edges curve
 in opposite directions to form a visual ellipse, making bidirectional
 relationships clear.</p>
+</div>
+
+<div class="section">
+<h3 id="dense-networks">Dense networks<a class="anchor" aria-label="anchor" href="#dense-networks"></a></h3>
+
+
+<p>The default node size, edge width and label placement suit networks of up
+to 10 nodes. With more nodes they change gradually, and only for arguments
+that were not set. With \(f = (10 / n)^{0.6}\):</p><ul><li><p><code>node_size</code> is the default size times \(f\), and no less
+than one seventh of it (7, 4.6, 2.5 and 1.8 for 10, 20, 54 and 100
+nodes). This does not apply with <code>scale_nodes_by</code>.</p></li>
+<li><p>The upper bound of <code>edge_width_range</code> is multiplied by
+\(f\), and is no less than 1. This does not apply when
+<code>edge_width</code> or <code>edge_size</code> is given.</p></li>
+<li><p>When the node size was reduced, <code>label_size</code> is
+\(\sqrt{f}\), no less than 0.5, and <code>label_position</code>
+is <code>"fit"</code>: labels stay on the nodes while they all fit inside
+them and are placed outside otherwise.</p></li>
+</ul><p>Networks of 10 nodes or fewer are drawn as before. Pass the arguments to
+override any of these.</p>
 </div>
 
 <div class="section">

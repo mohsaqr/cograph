@@ -46,9 +46,9 @@ An igraph object.
 
 ``` r
 to_igraph(regulation_net)
-#> IGRAPH 793b0f2 DNW- 10 30 -- 
+#> IGRAPH 5b0884c DNW- 10 30 -- 
 #> + attr: name (v/c), weight (e/n)
-#> + edges from 793b0f2 (vertex names):
+#> + edges from 5b0884c (vertex names):
 #>  [1] Explore   ->Reflect    Explore   ->Share      Plan      ->Monitor   
 #>  [4] Plan      ->Discuss    Plan      ->Evaluate   Plan      ->Create    
 #>  [7] Plan      ->Share      Monitor   ->Adapt      Monitor   ->Create    

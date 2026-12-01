@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">cograph</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.7.24</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.7.25</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,6 +44,14 @@
       <small>Source: <a href="https://github.com/sonsoleslp/cograph/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.7.25" id="cograph-2725">cograph 2.7.25<a class="anchor" aria-label="anchor" href="#cograph-2725"></a></h2>
+<ul><li>
+<code>layout = "gephi"</code> now reproduces the Fruchterman-Reingold layout of Gephi. The new exported <code><a href="../reference/layout_gephi_fr.html">layout_gephi_fr()</a></code> applies the forces, constants and displacement limit of Gephi’s <code>FruchtermanReingold.goAlgo()</code> and runs until the layout is at rest (no node moves more than <code>tolerance</code> in one pass), or for a fixed number of passes with <code>iterations</code>. From the same starting positions the coordinates agree with a 32-bit build of Gephi’s loop to about six significant digits. The earlier version stopped after 100 passes of at most 1.25 units each, which left the nodes near their random starting positions. The layout no longer needs igraph. A layout that has not come to rest after <code>max_iterations</code> passes raises a <code>cograph_layout_not_converged</code> warning. <code>niter</code> is still accepted as a name for <code>iterations</code>.</li>
+<li>
+<code><a href="../reference/layout_spring.html">layout_spring()</a></code> lays out the components of a disconnected network one by one and packs them on rows, largest first. Before, components only repelled one another, so a small component ended far from the rest and the main component was drawn small. Connected networks give the same coordinates as before.</li>
+<li>The legend of <code><a href="../reference/splot.html">splot()</a></code> lists node groups in the order of the factor levels, or sorted when the groups are not a factor (“Community 10” follows “Community 9”). They were listed in order of first appearance. Node colours are unchanged.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.7.24" id="cograph-2724">cograph 2.7.24<a class="anchor" aria-label="anchor" href="#cograph-2724"></a></h2>
 <ul><li>The correlation audit of the centrality catalogue (<code>docs/zoo/correlation-audit</code>) was rerun for all 274 measures on 19 networks. None of the 57 measures added in 2.7.23 duplicates an existing one; the closest pairs are <code>mlc</code> and <code>semilocal</code>, <code>ehc</code> and <code>diffusion_centrality</code>, and <code>gls</code> and <code>lnc</code>. The help page of <code><a href="../reference/centrality_ehc.html">centrality_ehc()</a></code> now gives the audit’s figure.</li>

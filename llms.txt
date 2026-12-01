@@ -424,6 +424,8 @@ Every verb takes any supported input and returns a cograph_network.
   : Oval Layout
 - [`layout_spring()`](https://sonsoles.me/cograph/reference/layout_spring.md)
   : Fruchterman-Reingold Spring Layout
+- [`layout_gephi_fr()`](https://sonsoles.me/cograph/reference/layout_gephi_fr.md)
+  : Gephi Fruchterman-Reingold Layout
 
 ## Plotting analysis results
 
@@ -1342,6 +1344,8 @@ Every verb takes any supported input and returns a cograph_network.
   : Find K Shortest Loopless Paths (Yen's Algorithm)
 - [`layout_circle()`](https://sonsoles.me/cograph/reference/layout_circle.md)
   : Circular Layout
+- [`layout_gephi_fr()`](https://sonsoles.me/cograph/reference/layout_gephi_fr.md)
+  : Gephi Fruchterman-Reingold Layout
 - [`layout_groups()`](https://sonsoles.me/cograph/reference/layout_groups.md)
   : Group-based Layout
 - [`layout_oval()`](https://sonsoles.me/cograph/reference/layout_oval.md)

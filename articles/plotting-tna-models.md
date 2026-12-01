@@ -31,7 +31,7 @@ data.frame(
 )
 #>   package version
 #> 1     tna   1.5.8
-#> 2 cograph  2.7.24
+#> 2 cograph  2.7.25
 ```
 
 ## Shared fixtures
@@ -548,5 +548,5 @@ data.frame(
   rendered_at = format(Sys.time(), tz = "UTC", usetz = TRUE)
 )
 #>   status   tna cograph             rendered_at
-#> 1   PASS 1.5.8  2.7.24 2026-11-26 19:38:21 UTC
+#> 1   PASS 1.5.8  2.7.25 2026-12-01 17:23:29 UTC
 ```

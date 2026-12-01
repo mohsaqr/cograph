@@ -1,5 +1,33 @@
 # Changelog
 
+## cograph 2.7.25
+
+- `layout = "gephi"` now reproduces the Fruchterman-Reingold layout of
+  Gephi. The new exported
+  [`layout_gephi_fr()`](https://sonsoles.me/cograph/reference/layout_gephi_fr.md)
+  applies the forces, constants and displacement limit of Gephi’s
+  `FruchtermanReingold.goAlgo()` and runs until the layout is at rest
+  (no node moves more than `tolerance` in one pass), or for a fixed
+  number of passes with `iterations`. From the same starting positions
+  the coordinates agree with a 32-bit build of Gephi’s loop to about six
+  significant digits. The earlier version stopped after 100 passes of at
+  most 1.25 units each, which left the nodes near their random starting
+  positions. The layout no longer needs igraph. A layout that has not
+  come to rest after `max_iterations` passes raises a
+  `cograph_layout_not_converged` warning. `niter` is still accepted as a
+  name for `iterations`.
+- [`layout_spring()`](https://sonsoles.me/cograph/reference/layout_spring.md)
+  lays out the components of a disconnected network one by one and packs
+  them on rows, largest first. Before, components only repelled one
+  another, so a small component ended far from the rest and the main
+  component was drawn small. Connected networks give the same
+  coordinates as before.
+- The legend of
+  [`splot()`](https://sonsoles.me/cograph/reference/splot.md) lists node
+  groups in the order of the factor levels, or sorted when the groups
+  are not a factor (“Community 10” follows “Community 9”). They were
+  listed in order of first appearance. Node colours are unchanged.
+
 ## cograph 2.7.24
 
 - The correlation audit of the centrality catalogue

@@ -113,6 +113,14 @@ into \\\[0.05, 0.95\]\\, which preserves the aspect ratio of the layout.
 A network without edges returns the initial positions, and a single node
 is placed at (0.5, 0.5).
 
+## Details
+
+The components of a disconnected network are laid out one by one and
+then packed on rows, largest first, because without a shared force they
+would only repel one another and drift apart. A component of \\s\\ nodes
+gets the radius \\\sqrt{s - 1}\\, so nodes are about equally dense in
+every component. This step is skipped when `initial` is supplied.
+
 ## Examples
 
 ``` r

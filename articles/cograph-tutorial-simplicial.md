@@ -76,38 +76,21 @@ net
     Transition Network (relative probabilities) [directed]
       Weights: [0.018, 0.620]  |  mean: 0.111
 
-      Weight matrix:
-                Command Correct Frustrate Inquire Interrupt Refine Request Specify
-      Command     0.235   0.088     0.055   0.066     0.035  0.038   0.155   0.280
-      Correct     0.093   0.091     0.138   0.057     0.054  0.112   0.120   0.278
-      Frustrate   0.103   0.115     0.176   0.075     0.047  0.171   0.111   0.125
-      Inquire     0.196   0.126     0.098   0.188     0.094  0.062   0.084   0.106
-      Interrupt   0.259   0.081     0.094   0.123     0.102  0.080   0.069   0.122
-      Refine      0.058   0.075     0.072   0.047     0.042  0.086   0.146   0.457
-      Request     0.096   0.019     0.044   0.067     0.051  0.033   0.039   0.620
-      Specify     0.263   0.058     0.081   0.072     0.167  0.074   0.070   0.172
-      Verify      0.224   0.079     0.164   0.118     0.043  0.097   0.116   0.083
-                Verify
-      Command    0.048
-      Correct    0.056
-      Frustrate  0.077
-      Inquire    0.044
-      Interrupt  0.069
-      Refine     0.018
-      Request    0.032
-      Specify    0.043
-      Verify     0.077
+      Strongest edges (10 of 81):
+       from      to      weight
+       Request   Specify 0.620
+       Refine    Specify 0.457
+       Command   Specify 0.280
+       Correct   Specify 0.278
+       Specify   Command 0.263
+       Interrupt Command 0.259
+       Command   Command 0.235
+       Verify    Command 0.224
+       Inquire   Command 0.196
+       Inquire   Inquire 0.188
 
-      Initial probabilities:
-      Specify       0.679  ████████████████████████████████████████
-      Command       0.175  ██████████
-      Request       0.055  ███
-      Interrupt     0.030  ██
-      Correct       0.019  █
-      Refine        0.019  █
-      Frustrate     0.013  █
-      Inquire       0.008
-      Verify        0.002  
+      extract_edges(include_self = TRUE) lists every edge; extract_transition_matrix() gives the weight matrix;
+      extract_initial_probs() the initial probabilities.
 
 ``` r
 
@@ -141,15 +124,15 @@ summary(mg)
 
       States: Command, Correct, Frustrate, Inquire, Interrupt, Refine, Request, Specify, Verify
       Paths: 508 | Observations: 10778
-      Best by AIC: order 4  |  Best by BIC: order 1
-      Selected:    order 4 (by aic)
+      Best by AIC: order 2  |  Best by BIC: order 1
+      Selected:    order 2 (by aic)
 
-            order layer_dof cum_dof    loglik      aic      bic best selected
-    order_0     0         8       8 -22001.20 44018.40 44076.68
-    order_1     1        72      80 -20805.61 41771.23 42354.05  BIC
-    order_2     2       621     701 -19819.55 41041.10 46148.07
-    order_3     3      2445    3146 -17152.10 40596.20 63515.63
-    order_4     4      2990    6136 -11469.73 35211.46 79913.83  AIC      <--
+            order layer_dof cum_dof    loglik       aic       bic best selected
+    order_0     0         8       8 -22001.20  44018.40  44076.68
+    order_1     1        72      80 -20805.61  41771.23  42354.05  BIC
+    order_2     2       648     728 -19819.55  41095.10  46398.77  AIC      <--
+    order_3     3      5832    6560 -17152.10  47424.20  95215.52
+    order_4     4     52488   59048 -11469.73 141035.46 571215.63              
 
 ``` r
 
@@ -221,7 +204,7 @@ hon
 
     Higher-Order Network (HON)
       Nodes:        977 (9 first-order states)
-      Edges:        3733
+      Edges:        3748
       Max order:    5 (requested 5)
       Min freq:     1
       Trajectories: 508
@@ -234,27 +217,27 @@ ho_top[1:min(10, nrow(ho_top)), ]
 ```
 
                                                path                          from
-    2851              Specify -> Command -> Specify            Specify -> Command
+    2864              Specify -> Command -> Specify            Specify -> Command
     322               Command -> Request -> Specify            Command -> Request
-    2850              Specify -> Command -> Request            Specify -> Command
-    2720            Request -> Specify -> Interrupt            Request -> Specify
-    2906   Specify -> Command -> Request -> Specify Specify -> Command -> Request
+    2863              Specify -> Command -> Request            Specify -> Command
+    2733            Request -> Specify -> Interrupt            Request -> Specify
+    2921   Specify -> Command -> Request -> Specify Specify -> Command -> Request
     10                Command -> Command -> Command            Command -> Command
     379             Command -> Specify -> Interrupt            Command -> Specify
     352  Command -> Request -> Specify -> Interrupt Command -> Request -> Specify
-    2916 Specify -> Command -> Specify -> Interrupt Specify -> Command -> Specify
-    3253              Specify -> Request -> Specify            Specify -> Request
+    2931 Specify -> Command -> Specify -> Interrupt Specify -> Command -> Specify
+    3268              Specify -> Request -> Specify            Specify -> Request
                 to count probability from_order to_order
-    2851   Specify   281   0.3913649          2        3
+    2864   Specify   281   0.3913649          2        3
     322    Specify   228   0.7781570          2        3
-    2850   Request   198   0.2757660          2        3
-    2720 Interrupt   187   0.3263525          2        3
-    2906   Specify   180   0.9137056          3        3
+    2863   Request   198   0.2757660          2        3
+    2733 Interrupt   187   0.3263525          2        3
+    2921   Specify   180   0.9137056          3        3
     10     Command   163   0.3799534          2        3
     379  Interrupt   148   0.2792453          2        3
     352  Interrupt   135   0.6192661          3        3
-    2916 Interrupt   124   0.4476534          3        3
-    3253   Specify   124   0.6526316          2        2
+    2931 Interrupt   124   0.4476534          3        3
+    3268   Specify   124   0.6526316          2        2
 
 Many of the total edges are higher-order — transitions where the
 preceding context changes the outcome. Look for pathways where the
@@ -380,9 +363,9 @@ do.call(rbind, hypa_results)
 ```
 
               group total_edges anomalous over under pct_anomalous
-    1     Directive          27        22   11    11          81.5
-    2 Metacognitive           8         7    4     3          87.5
-    3    Evaluative          64        13    9     4          20.3
+    1     Directive          27        13    7     6          48.1
+    2 Metacognitive           8         0    0     0           0.0
+    3    Evaluative          64        18   11     7          28.1
 
 Groups with a higher percentage of anomalous pathways have more
 higher-order structure — their sequential dynamics are less predictable
@@ -432,8 +415,8 @@ comparison
 ```
 
                        dataset nodes total_paths anomalous over under
-    1          Human-AI Coding     9         702       177  133    44
-    2 Collaborative Regulation     9         574       229  174    55
+    1          Human-AI Coding     9         729       150  100    50
+    2 Collaborative Regulation     9         679        29   22     7
 
 ``` r
 
@@ -547,7 +530,7 @@ ph
 
     Persistent Homology
       25 filtration steps [0.6197 → 0.0062]
-      Features: b0: 8 (1 persistent)  |  b1: 3 (0 persistent)  |  b3: 70 (70 persistent)
+      Features: b0: 8 (1 persistent)  |  b1: 3 (0 persistent)
       Longest-lived:
         b0: 0.6197 → 0.0000 (life: 0.6197)
         b0: 0.6197 → 0.1707 (life: 0.4491)

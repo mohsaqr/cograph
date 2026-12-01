@@ -88,6 +88,14 @@ each other. Attraction along an edge is scaled by the absolute edge weight.
 Duplicate edges between the same pair of nodes, in either direction, are
 merged by summing their weights.
 }
+\details{
+The components of a disconnected network are laid out one by one and then
+packed on rows, largest first, because without a shared force they would
+only repel one another and drift apart. A component of \eqn{s} nodes gets
+the radius \eqn{\sqrt{s - 1}}{sqrt(s - 1)}, so nodes are about equally
+dense in every component. This step is skipped when \code{initial} is
+supplied.
+}
 \examples{
 layout_spring(CographNetwork$new(regulation_net), seed = 42)
 

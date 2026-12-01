@@ -2426,6 +2426,34 @@ render_nodes_splot <- function(layout, node_size, node_size2, node_shape, node_f
 }
 
 
+#' Order of groups in a legend
+#'
+#' A factor is shown in the order of its levels. Other values are sorted,
+#' and text that ends in a number is sorted by that number within the same
+#' leading text, so "Community 10" follows "Community 9".
+#'
+#' @param groups Vector of group assignments, one per node.
+#' @return The distinct groups in display order, as a character vector.
+#' @keywords internal
+#' @noRd
+.group_display_order <- function(groups) {
+  if (is.factor(groups)) {
+    return(intersect(levels(groups), as.character(groups)))
+  }
+  distinct <- unique(groups[!is.na(groups)])
+  if (is.numeric(distinct)) {
+    return(as.character(sort(distinct)))
+  }
+  distinct <- as.character(distinct)
+  has_number <- grepl("[0-9]+$", distinct)
+  stem <- sub("[0-9]+$", "", distinct)
+  number <- rep(NA_real_, length(distinct))
+  number[has_number] <- as.numeric(
+    sub("^.*?([0-9]+)$", "\\1", distinct[has_number], perl = TRUE)
+  )
+  distinct[order(stem, number, distinct, method = "radix")]
+}
+
 #' Render Legend for splot
 #'
 #' Renders a comprehensive legend showing node groups, edge weight colors,
@@ -2468,7 +2496,7 @@ render_legend_splot <- function(groups, node_names, nodes, node_colors,
   # 1. NODE GROUPS (filled squares)
   # =========================================
   if (!is.null(groups)) {
-    unique_groups <- unique(groups)
+    unique_groups <- .group_display_order(groups)
 
     # Get color for each group (first node of that group)
     group_colors <- vapply(unique_groups, function(g) {

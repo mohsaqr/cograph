@@ -156,6 +156,7 @@ reference:
     - layout_groups
     - layout_oval
     - layout_spring
+    - layout_gephi_fr
     - list_layouts
     - register_layout
   - title: Plotting analysis results

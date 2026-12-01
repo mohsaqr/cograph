@@ -13,6 +13,13 @@ NULL
 #' Duplicate edges between the same pair of nodes, in either direction, are
 #' merged by summing their weights.
 #'
+#' The components of a disconnected network are laid out one by one and then
+#' packed on rows, largest first, because without a shared force they would
+#' only repel one another and drift apart. A component of \eqn{s} nodes gets
+#' the radius \eqn{\sqrt{s - 1}}{sqrt(s - 1)}, so nodes are about equally
+#' dense in every component. This step is skipped when \code{initial} is
+#' supplied.
+#'
 #' @param network A \code{CographNetwork} or \code{cograph_network} object.
 #' @param iterations Number of iterations (default: 200).
 #' @param cooling Factor by which the temperature is multiplied after each
@@ -94,6 +101,30 @@ layout_spring <- function(network, iterations = 200, cooling = 0.95,
     set.seed(seed)
   }
 
+  # Get edges (support both R6 and S3 cograph_network)
+  edges <- if (inherits(network, "cograph_network")) {
+    get_edges(network)
+  } else {
+    network$get_edges()
+  }
+  has_edges <- !is.null(edges) && nrow(edges) > 0
+
+  # A disconnected network: without a common force the components only repel
+  # one another and drift apart, so each one is laid out on its own and the
+  # results are packed side by side. Starting positions supplied by the caller
+  # already say where the components go, so they are left to the single pass.
+  if (has_edges && is.null(initial)) {
+    component <- .connected_components(n, edges$from, edges$to)
+    if (max(component) > 1L) {
+      return(.layout_spring_components(
+        component, edges,
+        iterations = iterations, cooling = cooling, repulsion = repulsion,
+        attraction = attraction, area = area, gravity = gravity, init = init,
+        cooling_mode = cooling_mode
+      ))
+    }
+  }
+
   # Initialize positions
   if (!is.null(initial)) {
     if (is.matrix(initial)) {
@@ -121,13 +152,7 @@ layout_spring <- function(network, iterations = 200, cooling = 0.95,
     anchor_pos <- NULL
   }
 
-  # Get edges (support both R6 and S3 cograph_network)
-  edges <- if (inherits(network, "cograph_network")) {
-    get_edges(network)
-  } else {
-    network$get_edges()
-  }
-  if (is.null(edges) || nrow(edges) == 0) {
+  if (!has_edges) {
     # No edges: return random positions
     return(data.frame(x = pos[, 1], y = pos[, 2]))
   }
@@ -281,4 +306,53 @@ layout_spring <- function(network, iterations = 200, cooling = 0.95,
   y <- y + 0.5
 
   data.frame(x = x, y = y)
+}
+
+
+#' Spring layout of a disconnected network
+#'
+#' Lays out every connected component with \code{layout_spring()} and packs
+#' the results with \code{.pack_layouts()}. A component of \eqn{s} nodes is
+#' given the radius \eqn{\sqrt{s - 1}}{sqrt(s - 1)}, so the nodes are about
+#' equally dense in every component.
+#'
+#' @param component Integer component number of every node.
+#' @param edges Edge data frame with columns \code{from}, \code{to} and
+#'   optionally \code{weight}.
+#' @param ... Layout settings passed to \code{layout_spring()}.
+#' @return A data frame with columns \code{x} and \code{y}, one row per node,
+#'   scaled into \eqn{[0.05, 0.95]}.
+#' @keywords internal
+#' @noRd
+.layout_spring_components <- function(component, edges, ...) {
+  edge_component <- component[edges$from]
+  layouts <- lapply(seq_len(max(component)), function(id) {
+    members <- which(component == id)
+    size <- length(members)
+    if (size == 1L) return(matrix(0, 1L, 2L))
+    own <- edges[edge_component == id, , drop = FALSE]
+    own$from <- match(own$from, members)
+    own$to <- match(own$to, members)
+    # layout_spring() returns the component centered at 0.5 with its furthest
+    # coordinate 0.45 away.
+    xy <- layout_spring(.spring_component_network(size, own), ...)
+    (cbind(xy$x, xy$y) - 0.5) / 0.45 * sqrt(size - 1)
+  })
+  packed <- .pack_layouts(layouts, gap = 1.75)
+
+  pos <- matrix(0, length(component), 2L)
+  pos[order(component), ] <- do.call(rbind, packed)
+  center <- (apply(pos, 2L, min) + apply(pos, 2L, max)) / 2
+  pos <- sweep(pos, 2L, center)
+  pos <- pos * 0.45 / max(abs(pos)) + 0.5
+  data.frame(x = pos[, 1], y = pos[, 2])
+}
+
+#' Minimal network object for one component
+#'
+#' \code{layout_spring()} reads only the node count and the edge table.
+#' @keywords internal
+#' @noRd
+.spring_component_network <- function(size, edges) {
+  list(n_nodes = size, get_edges = function() edges)
 }

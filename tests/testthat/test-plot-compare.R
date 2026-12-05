@@ -1027,3 +1027,125 @@ test_that("difference = TRUE still consumes a pre-computed difference", {
   pre <- with_temp_png(cograph::plot_difference(m1 - m2, difference = TRUE))
   expect_equal(sum(abs(pre$weights)), sum(abs(m1 - m2)))
 })
+
+# Capture the arguments plot_difference() hands to splot().
+capture_difference_args <- function(expr) {
+  cap <- NULL
+  orig <- get("splot", envir = asNamespace("cograph"))
+  on.exit(assignInNamespace("splot", orig, ns = "cograph"), add = TRUE)
+  assignInNamespace("splot", function(...) { cap <<- list(...); invisible(NULL) }, ns = "cograph")
+  force(expr)
+  cap
+}
+
+test_that("plot_difference applies a difference's meta$splot contract, below the call's arguments", {
+  lab <- LETTERS[1:9]
+  d <- matrix(0, 9, 9, dimnames = list(lab, lab))
+  d["A", "B"] <- 0.2; d["B", "C"] <- -0.1
+  fill <- c("#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2",
+            "#D55E00", "#CC79A7", "#999999", "#000000")
+  label_col <- c(rep("black", 8), "white")
+  # any producer: a list holding the difference and declaring its rendering
+  diff_obj <- list(difference_matrix = d,
+                   meta = list(splot = list(renderer = "difference",
+                                            defaults = list(node_fill = fill, label_color = label_col,
+                                                            layout = "circle", pos_color = "#0000FF"))))
+  cap <- capture_difference_args(plot_difference(diff_obj))
+  expect_equal(cap$node_fill, fill)                  # the declared colours, not the preset palette
+  expect_equal(cap$label_color, label_col)
+  expect_equal(cap$layout, "circle")                 # contract over the default "oval"
+  expect_equal(cap$edge_positive_color, "#0000FF")   # a formal (pos_color) set by the contract
+  # arguments given in the call win over the contract
+  cap <- capture_difference_args(plot_difference(diff_obj, node_fill = rep("white", 9), pos_color = "#00AA00"))
+  expect_equal(cap$node_fill, rep("white", 9))
+  expect_equal(cap$edge_positive_color, "#00AA00")
+  # without a contract: the preset palette, as before
+  cap <- capture_difference_args(plot_difference(list(difference_matrix = d)))
+  expect_equal(cap$node_fill, tna_color_palette(9))
+  expect_equal(cap$layout, "oval")
+})
+
+test_that("plot_difference of two networks takes only the node appearance from x's contract", {
+  m1 <- matrix(c(0, .6, .4, .3, 0, .7, .5, .5, 0), 3, byrow = TRUE,
+               dimnames = list(c("a", "b", "c"), c("a", "b", "c")))
+  m2 <- t(m1)
+  x <- as_cograph(m1, directed = TRUE)
+  x$meta$splot <- list(defaults = list(node_fill = c("#E69F00", "#56B4E9", "#000000"),
+                                       label_color = c("black", "black", "white"),
+                                       layout = "circle", minimum = 0.3))
+  cap <- capture_difference_args(plot_difference(x, as_cograph(m2, directed = TRUE)))
+  expect_equal(cap$node_fill, c("#E69F00", "#56B4E9", "#000000"))
+  expect_equal(cap$label_color, c("black", "black", "white"))
+  # the rest of the contract describes the network x, not the difference
+  expect_equal(cap$layout, "oval")
+  expect_equal(cap$minimum, 0)
+})
+
+# Capture every set of arguments plot_difference() hands to splot() (all pairs draw several).
+capture_all_splot_args <- function(expr) {
+  calls <- list()
+  orig <- get("splot", envir = asNamespace("cograph"))
+  on.exit(assignInNamespace("splot", orig, ns = "cograph"), add = TRUE)
+  assignInNamespace("splot", function(...) {
+    calls[[length(calls) + 1L]] <<- list(...); invisible(NULL)
+  }, ns = "cograph")
+  force(expr)
+  calls
+}
+
+test_that("a caller's argument wins over the contract under either spelling", {
+  lab <- c("a", "b", "c")
+  d <- matrix(c(0, .2, 0, -.1, 0, .3, 0, 0, 0), 3, byrow = TRUE, dimnames = list(lab, lab))
+  diff_obj <- list(difference_matrix = d,
+                   meta = list(splot = list(defaults = list(edge_positive_color = "blue",
+                                                            node_size = 7))))
+  cap <- capture_difference_args(plot_difference(diff_obj, pos_color = "green", vsize = 10))
+  expect_equal(cap$edge_positive_color, "green")
+  expect_equal(cap$node_size, 10)
+  cap <- capture_difference_args(plot_difference(diff_obj))
+  expect_equal(cap$edge_positive_color, "blue")
+  expect_equal(cap$node_size, 7)
+})
+
+test_that("splot() leaves the contract to plot_difference(), so it cannot change the comparison", {
+  m1 <- matrix(c(0, .6, .4, .3, 0, .7, .5, .5, 0), 3, byrow = TRUE,
+               dimnames = list(c("a", "b", "c"), c("a", "b", "c")))
+  x <- as_cograph(m1, directed = TRUE)
+  x$meta$splot <- list(renderer = "difference",
+                       defaults = list(node_fill = c("#E69F00", "#56B4E9", "#000000"),
+                                       layout = "circle", difference = TRUE))
+  y <- as_cograph(t(m1), directed = TRUE)
+  cap <- capture_difference_args(splot(x, y = y))
+  expect_equal(unname(cap$x), unname(m1 - t(m1)))        # x - y, not x alone
+  expect_equal(cap$layout, "oval")                       # the network's layout stays with the network
+  expect_equal(cap$node_fill, c("#E69F00", "#56B4E9", "#000000"))
+  cap <- capture_difference_args(splot(x, y = y, pos_col = "green"))  # partial name
+  expect_equal(cap$edge_positive_color, "green")
+})
+
+test_that("a list or group of networks draws the left-hand member's declared colours", {
+  m1 <- matrix(c(0, .6, .4, .3, 0, .7, .5, .5, 0), 3, byrow = TRUE,
+               dimnames = list(c("a", "b", "c"), c("a", "b", "c")))
+  member <- function(m, fill) {
+    g <- as_cograph(m, directed = TRUE)
+    g$meta$splot <- list(defaults = list(node_fill = fill))
+    g
+  }
+  f1 <- c("#E69F00", "#56B4E9", "#000000"); f2 <- c("#009E73", "#F0E442", "#0072B2")
+  nets <- list(one = member(m1, f1), two = member(t(m1), f2))
+  expect_equal(capture_difference_args(plot_difference(nets))$node_fill, f1)
+  expect_equal(capture_difference_args(plot_difference(nets, i = 2, j = 1))$node_fill, f2)
+  expect_equal(capture_difference_args(plot_difference(nets, node_fill = rep("white", 3)))$node_fill,
+               rep("white", 3))
+  # every pair of a group of three draws its own left-hand member's colours
+  tna_like <- function(m, fill) {
+    structure(list(weights = m, inits = rep(1 / 3, 3), labels = rownames(m),
+                   meta = list(splot = list(defaults = list(node_fill = fill)))), class = "tna")
+  }
+  f3 <- c("#D55E00", "#CC79A7", "#999999")
+  grp <- structure(list(a = tna_like(m1, f1), b = tna_like(t(m1), f2), c = tna_like(m1 / 2, f3)),
+                   class = "group_tna")
+  calls <- capture_all_splot_args(with_temp_png(plot_difference(grp)))
+  fills <- lapply(calls, function(a) a$node_fill)
+  expect_equal(fills, list(f1, f1, f2))                  # pairs a-b, a-c, b-c
+})

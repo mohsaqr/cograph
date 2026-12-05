@@ -72,6 +72,19 @@ NULL
 #' capped at 1, colored \code{pos_color} when x is higher and
 #' \code{neg_color} when y is higher.
 #'
+#' An object that declares a rendering contract in \code{x$meta$splot} (see
+#' \code{\link{splot}}) has its \code{defaults} applied: whole when \code{x}
+#' is itself the difference, and only the node appearance (\code{node_fill},
+#' \code{label_color}) when \code{x} is the first of two networks, or from the
+#' first network of the pair drawn when \code{x} is a group or list of networks.
+#' Arguments given in the call win over the contract, whichever spelling they
+#' use (\code{pos_color} or \code{edge_positive_color}, \code{neg_color} or
+#' \code{edge_negative_color}, \code{vsize} or \code{node_size}), and the
+#' contract wins over the defaults set here, so a difference draws its nodes in
+#' the colours its producer declared rather than the preset palette.
+#' \code{splot()} hands such an object to \code{plot_difference()} without
+#' the contract, which is applied here by these rules.
+#'
 #' \code{plot_compare()} is an alias of \code{plot_difference()}.
 #'
 #' @examples
@@ -107,6 +120,24 @@ plot_difference <- function(x, y = NULL,
   # $difference_matrix) or, with difference = TRUE, x is treated as the already
   # subtracted matrix/network. Modeled as x - 0 so the whole downstream
   # pipeline (styling, sign coloring) is reused unchanged.
+  # The producer contract x$meta$splot$defaults (see splot()), read before x
+  # is reduced to a matrix. Precedence: arguments given in this call > the
+  # contract > the defaults set here. When x is itself the difference, its
+  # contract describes this plot and applies whole; when x is one of the two
+  # networks, only its node appearance (node_fill, label_color) carries over,
+  # since the rest describes that network, not the difference.
+  x_is_difference <- isTRUE(difference) ||
+    inherits(x, c("tna_comparison", "netdifference")) ||
+    (is.list(x) && is.matrix(x$difference_matrix))
+  contract <- .splot_metadata_defaults(.get_splot_metadata(x))
+  if (!x_is_difference) contract <- contract[intersect(names(contract), .contract_node_keys)]
+  # a caller's argument also blocks the contract's other spelling of it
+  given <- .given_with_aliases(names(match.call(expand.dots = TRUE))[-1L])
+  contract <- contract[setdiff(names(contract), c("x", "y", "difference", given))]
+  contract_formals <- intersect(names(contract), names(formals(sys.function())))
+  list2env(contract[contract_formals], envir = environment())
+  contract_args <- contract[setdiff(names(contract), contract_formals)]
+
   p_diff_matrix <- NULL
   if (inherits(x, c("tna_comparison", "netdifference")) ||
       (is.list(x) && is.matrix(x$difference_matrix))) {
@@ -188,6 +219,7 @@ plot_difference <- function(x, y = NULL,
 
     x <- x_elem
     y <- y_elem
+    contract_args <- .add_member_style(contract_args, x, given)
   }
 
   # Handle plain list of networks. Exclude network objects that are themselves
@@ -223,6 +255,7 @@ plot_difference <- function(x, y = NULL,
 
     x <- x_elem
     y <- y_elem
+    contract_args <- .add_member_style(contract_args, x, given)
   }
 
   # Validate y is provided
@@ -310,8 +343,9 @@ plot_difference <- function(x, y = NULL,
     }
   }
 
-  # Merge donut args with user args (user args take precedence)
-  extra_args <- list(...)
+  # Merge donut args with user args (user args take precedence); the
+  # contract's splot arguments join them, below anything given in this call
+  extra_args <- c(list(...), contract_args)
 
   # Translate qgraph-style vsize to node_size
   if (!is.null(extra_args$vsize) && is.null(extra_args$node_size)) {
@@ -712,8 +746,10 @@ plot_comparison_heatmap <- function(x, y = NULL,
       }
     }
 
-    # Build plot args
+    # Build plot args; the left-hand member's declared node style sits below
+    # the caller's arguments
     extra_args <- list(...)
+    extra_args <- .add_member_style(extra_args, x_net, names(extra_args))
     plot_args <- c(
       list(
         x = diff_mat,
@@ -756,4 +792,28 @@ plot_comparison_heatmap <- function(x, y = NULL,
   }
 
   invisible(results)
+}
+
+
+# Node appearance a network's contract may carry over to a difference drawn
+# from it: the states keep their colours.
+.contract_node_keys <- c("node_fill", "label_color")
+
+# Arguments given in a call, with the other spelling of each aliased argument,
+# so a contract cannot supply a value under a name the caller spelled differently.
+.given_with_aliases <- function(given) {
+  aliases <- list(c("pos_color", "edge_positive_color"),
+                  c("neg_color", "edge_negative_color"),
+                  c("vsize", "node_size"))
+  hit <- Filter(function(a) any(a %in% given), aliases)
+  unique(c(given, unlist(hit)))
+}
+
+# Add the node style declared by `member` (the left-hand network of a pair) to
+# `args`, for each key neither given in the call nor already in `args`.
+.add_member_style <- function(args, member, given) {
+  style <- .splot_metadata_defaults(.get_splot_metadata(member))
+  style <- style[intersect(names(style), .contract_node_keys)]
+  style <- style[setdiff(names(style), c(given, names(args)))]
+  c(args, style)
 }

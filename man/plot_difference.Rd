@@ -106,6 +106,19 @@ is shown as a donut whose filled fraction is the absolute difference,
 capped at 1, colored \code{pos_color} when x is higher and
 \code{neg_color} when y is higher.
 
+An object that declares a rendering contract in \code{x$meta$splot} (see
+\code{\link{splot}}) has its \code{defaults} applied: whole when \code{x}
+is itself the difference, and only the node appearance (\code{node_fill},
+\code{label_color}) when \code{x} is the first of two networks, or from the
+first network of the pair drawn when \code{x} is a group or list of networks.
+Arguments given in the call win over the contract, whichever spelling they
+use (\code{pos_color} or \code{edge_positive_color}, \code{neg_color} or
+\code{edge_negative_color}, \code{vsize} or \code{node_size}), and the
+contract wins over the defaults set here, so a difference draws its nodes in
+the colours its producer declared rather than the preset palette.
+\code{splot()} hands such an object to \code{plot_difference()} without
+the contract, which is applied here by these rules.
+
 \code{plot_compare()} is an alias of \code{plot_difference()}.
 }
 \examples{

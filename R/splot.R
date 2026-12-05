@@ -725,11 +725,13 @@ splot <- function(
 
     if (!.is_network_splot_renderer(.renderer)) {
       .renderer_fn <- .resolve_splot_metadata_renderer(.renderer)
-      .call_args <- .collect_dispatch_args(
-        .user_args,
-        .dots,
-        base = .splot_metadata_defaults(.splot_meta)
-      )
+      # plot_difference() applies the contract itself, by its own rules (which
+      # keys apply to a difference, which caller spellings block them); handing
+      # it the defaults as call arguments would make them outrank its defaults
+      # and let them change the comparison
+      .base <- if (identical(.renderer_fn, plot_difference)) list() else
+        .splot_metadata_defaults(.splot_meta)
+      .call_args <- .collect_dispatch_args(.user_args, .dots, base = .base)
       return(do.call(.renderer_fn, c(list(x = x), .call_args)))
     }
 

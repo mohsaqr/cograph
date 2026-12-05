@@ -1,3 +1,13 @@
+# cograph 2.7.27
+
+* `plot_difference()` honours the rendering contract a network declares in
+  `meta$splot`: a difference object uses all of it, and two networks or a
+  pair from a group keep the first network's node colours. Arguments given
+  in the call win under either spelling (`pos_color` or
+  `edge_positive_color`, `vsize` or `node_size`).
+* `splot()` no longer passes a contract's settings to `plot_difference()`
+  as arguments, so they cannot change which networks are compared.
+
 # cograph 2.7.26
 
 * `splot()` adapts its defaults to networks of more than 10 nodes. For

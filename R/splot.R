@@ -82,6 +82,10 @@ NULL
 #' @param label_hjust Horizontal justification (0=left, 0.5=center, 1=right). Default 0.5.
 #' @param label_vjust Vertical justification (0=bottom, 0.5=center, 1=top). Default 0.5.
 #' @param label_angle Text rotation angle in degrees. Default 0.
+#' @param label_halo Logical: draw a soft white halo around the node labels, so
+#'   that they stay readable where they cross a node border or an edge? Default
+#'   FALSE. One value, or one per node. The halo of the edge labels is
+#'   \code{edge_label_halo}.
 #'
 #' @param pie_values List of numeric vectors for pie chart nodes. Each element
 #'   corresponds to a node and contains values for pie segments. If a simple
@@ -515,6 +519,7 @@ splot <- function(
     label_hjust = 0.5,
     label_vjust = 0.5,
     label_angle = 0,
+    label_halo = FALSE,
 
     # Pie/Donut
     pie_values = NULL,
@@ -1734,6 +1739,7 @@ splot <- function(
     label_hjust = label_hjust,
     label_vjust = label_vjust,
     label_angle = label_angle,
+    label_halo = label_halo,
     use_pch = use_pch
   )
 
@@ -2208,6 +2214,7 @@ render_nodes_splot <- function(layout, node_size, node_size2, node_shape, node_f
                                labels, label_size, label_color, label_position,
                                label_fontface = "plain", label_fontfamily = "sans",
                                label_hjust = 0.5, label_vjust = 0.5, label_angle = 0,
+                               label_halo = FALSE,
                                use_pch = FALSE) {
 
   n <- nrow(layout)
@@ -2435,6 +2442,7 @@ render_nodes_splot <- function(layout, node_size, node_size2, node_shape, node_f
   if (!is.null(labels)) {
     # Vectorize label parameters (strict: length 1 or n)
     label_angles <- expand_param(label_angle, n, "label_angle")
+    label_halos <- expand_param(label_halo, n, "label_halo")
     label_positions <- expand_param(label_position, n, "label_position")
     label_fontfaces <- expand_param(label_fontface, n, "label_fontface")
     label_fontfamilies <- expand_param(label_fontfamily, n, "label_fontfamily")
@@ -2504,7 +2512,8 @@ render_nodes_splot <- function(layout, node_size, node_size2, node_shape, node_f
           family = label_fontfamilies[i],
           hjust = label_hjusts[i],
           vjust = label_vjusts[i],
-          srt = label_angles[i]
+          srt = label_angles[i],
+          halo = isTRUE(label_halos[i])
         )
       }
     }

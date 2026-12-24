@@ -82,6 +82,7 @@ splot(
   label_hjust = 0.5,
   label_vjust = 0.5,
   label_angle = 0,
+  label_halo = FALSE,
   pie_values = NULL,
   pie_colors = NULL,
   pie_border_width = NULL,
@@ -377,6 +378,11 @@ size is left at its default it is "fit" (see Details, Dense networks).}
 \item{label_vjust}{Vertical justification (0=bottom, 0.5=center, 1=top). Default 0.5.}
 
 \item{label_angle}{Text rotation angle in degrees. Default 0.}
+
+\item{label_halo}{Logical: draw a soft white halo around the node labels, so
+that they stay readable where they cross a node border or an edge? Default
+FALSE. One value, or one per node. The halo of the edge labels is
+\code{edge_label_halo}.}
 
 \item{pie_values}{List of numeric vectors for pie chart nodes. Each element
 corresponds to a node and contains values for pie segments. If a simple

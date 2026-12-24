@@ -1024,13 +1024,35 @@ draw_double_donut_pie_node_base <- function(x, y, size,
 draw_node_label_base <- function(x, y, label, cex = 1, col = "black",
                                  font = 1, family = "sans",
                                  hjust = 0.5, vjust = 0.5, srt = 0,
-                                 pos = NULL, offset = 0.5) {
+                                 pos = NULL, offset = 0.5, halo = FALSE) {
   if (is.null(label) || is.na(label) || label == "") {
     return(invisible())
   }
 
   # Convert hjust/vjust to adj parameter
   adj <- c(hjust, vjust)
+
+  # Soft halo: faint white copies around the label, drawn before the label itself
+  if (isTRUE(halo)) {
+    turn <- seq(0, 2 * pi, length.out = 25)[-25]
+    reach_y <- graphics::strheight("M", cex = cex, font = font, family = family) * 0.08
+    # the same distance on paper in both directions, whatever the axis scales
+    usr <- graphics::par("usr")
+    pin <- graphics::par("pin")
+    reach_x <- reach_y * (pin[2] / diff(usr[3:4])) / (pin[1] / diff(usr[1:2]))
+    graphics::text(
+      x = x + reach_x * cos(turn), y = y + reach_y * sin(turn),
+      labels = label,
+      cex = cex,
+      col = grDevices::adjustcolor("white", alpha.f = 0.12),
+      font = font,
+      family = family,
+      adj = adj,
+      srt = srt,
+      pos = pos,
+      offset = offset
+    )
+  }
 
   graphics::text(
     x = x, y = y,

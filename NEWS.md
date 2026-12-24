@@ -1,3 +1,10 @@
+# cograph 2.7.28
+
+* `splot()` gains `label_halo`: a soft white halo around the node labels, so
+  that they stay readable over node borders and edges. Off by default.
+* `centiserve` is no longer a suggested package, because CRAN archived it. The
+  comparisons with it run only where it is installed. No result changes.
+
 # cograph 2.7.27
 
 * `plot_difference()` honours the rendering contract a network declares in
